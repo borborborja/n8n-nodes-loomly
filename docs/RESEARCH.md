@@ -19,6 +19,8 @@ n8n aconseja el estilo declarativo para una API REST estable. El programático p
 
 El descriptor de un nodo define el nombre interno, la versión, las entradas y salidas, el icono, las credenciales y los campos del formulario. El nodo de acciones usa `resource` y `operation` como selectores y `displayOptions` para mostrar solo los campos y las credenciales de la operación seleccionada. Los workflows guardan `type` y `typeVersion`. Conviene conservar ambas referencias al ampliar una versión instalada. [Parámetros del descriptor](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/base-files/standard-parameters) · [Interfaces TypeScript](https://github.com/n8n-io/n8n/blob/master/packages/workflow/src/interfaces.ts)
 
+El selector de calendarios del trigger usa un `multiOptions` con `loadOptionsMethod`. El editor lo carga con la credencial elegida y muestra nombre e ID, mientras el workflow guarda los IDs. El descriptor usa las versiones 1 y 2 para conservar los workflows existentes y añadir el selector a los nuevos. [Versionado de nodos](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/versioning)
+
 ### Empaquetado, pruebas y despliegue
 
 - El CLI oficial sigue el flujo `npm create @n8n/node`, `n8n-node build`, `n8n-node lint` y `n8n-node dev`. Este último enlaza los archivos compilados y abre una instancia local separada. La documentación de desarrollo pide Node.js 24. Al consultar npm, el canal estable devolvía n8n 2.49.9, `n8n-workflow` 2.49.7 y `@n8n/node-cli` 0.58.9. [Entorno de desarrollo](https://docs.n8n.io/connect/create-nodes/build-your-node/set-up-your-development-environment) · [Prueba local](https://docs.n8n.io/connect/create-nodes/test-your-node/run-your-node-locally) · [Registro npm de n8n](https://registry.npmjs.org/n8n/latest)
@@ -80,7 +82,7 @@ La prueba de integración pasó con n8n 2.49.9 y Node.js 24.22.3. El [smoke de n
 
 ```bash
 npm pack
-node test/smoke-n8n.mjs /ruta/a/node_modules/.bin/n8n ./n8n-nodes-loomly-0.2.0.tgz
+node test/smoke-n8n.mjs /ruta/a/node_modules/.bin/n8n ./n8n-nodes-loomly-0.3.0.tgz
 ```
 
 En una comprobación adicional con ese mismo n8n, la acción **Calendar → List** hizo un GET autenticado contra una respuesta HTML sintética servida en el equipo. La ejecución registró el calendario esperado a partir del HTML y el servidor de prueba recibió la cookie de sesión sintética.

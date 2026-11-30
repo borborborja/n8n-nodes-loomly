@@ -5,7 +5,7 @@
       "id": "1da739ea-2a7f-4efb-9980-d2e7da149b11",
       "name": "Loomly Trigger",
       "type": "n8n-nodes-loomly.loomlyTrigger",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [0, 0],
       "parameters": {
         "pollTimes": { "item": [{ "mode": "everyX", "value": 5, "unit": "minutes" }] },
@@ -19,7 +19,7 @@
           "loomly.post.publish_result",
           "loomly.post.transition_guarded"
         ],
-        "calendarIds": "",
+        "calendarScope": "all",
         "includePrivate": false
       }
     },

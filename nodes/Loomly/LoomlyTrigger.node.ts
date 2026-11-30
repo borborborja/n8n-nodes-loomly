@@ -1,5 +1,12 @@
 import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
-import type { INodeExecutionData, INodeType, INodeTypeDescription, IPollFunctions } from 'n8n-workflow';
+import type {
+	ILoadOptionsFunctions,
+	INodeExecutionData,
+	INodePropertyOptions,
+	INodeType,
+	INodeTypeDescription,
+	IPollFunctions,
+} from 'n8n-workflow';
 import { loomlyClient, positiveId } from './client';
 import {
 	customChannelPublishRequired,
@@ -22,6 +29,29 @@ function splitValues(value: unknown): string[] {
 	return value.split(/[,\n]/u).map((value) => value.trim()).filter(Boolean);
 }
 
+function readCalendarIds(context: IPollFunctions): number[] {
+	const manualIds = () => splitValues(context.getNodeParameter('calendarIds', ''));
+	const parse = (values: unknown[]) => [...new Set(values.map((id) => positiveId(id, 'Calendar ID')))];
+	if (context.getNode().typeVersion === 1) return parse(manualIds());
+
+	const scope = context.getNodeParameter('calendarScope', 'selected');
+	if (scope === 'all') return [];
+	if (scope === 'manual') {
+		const ids = manualIds();
+		if (!ids.length) throw new Error('Enter at least one Calendar ID or change Calendar Scope.');
+		return parse(ids);
+	}
+	if (scope !== 'selected') throw new Error('Choose a valid Calendar Scope.');
+	const selection = context.getNodeParameter('calendars', []);
+	if (!Array.isArray(selection)) throw new Error('Select valid Loomly calendars.');
+	if (selection.length) return parse(selection);
+
+	// Keep a stored calendar restriction if a v1 node was upgraded to v2.
+	const previous = manualIds();
+	if (previous.length) return parse(previous);
+	throw new Error('Choose at least one calendar or select All Visible Calendars.');
+}
+
 function boundedInteger(value: unknown, min: number, max: number, label: string): number {
 	if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
 		throw new Error(`${label} must be a whole number between ${min} and ${max}.`);
@@ -34,12 +64,12 @@ function readOptions(context: IPollFunctions): PollOptions {
 	if (!Array.isArray(selectedEvents) || selectedEvents.length === 0 || !selectedEvents.every(isEventType)) {
 		throw new Error('Select at least one valid Loomly event.');
 	}
-	const calendarIds = splitValues(context.getNodeParameter('calendarIds', '')).map((id) => positiveId(id, 'Calendar ID'));
+	const calendarIds = readCalendarIds(context);
 	const labelRefs = splitValues(context.getNodeParameter('labelRefs', '')).map((value) => {
 		const match = /^(\d+):(\d+)$/u.exec(value);
 		if (!match) throw new Error('Enter label references in calendar_id:label_id format.');
 		const calendarId = positiveId(match[1], 'Label calendar ID');
-		if (!calendarIds.includes(calendarId)) throw new Error('Include every label calendar in Calendar IDs.');
+		if (!calendarIds.includes(calendarId)) throw new Error('Select the calendar for each label reference.');
 		const labelId = positiveId(match[2], 'Label ID');
 		return `${calendarId}:${labelId}`;
 	});
@@ -84,7 +114,8 @@ export class LoomlyTrigger implements INodeType {
 		name: 'loomlyTrigger',
 		icon: 'file:loomly.svg',
 		group: ['trigger'],
-		version: 1,
+		version: [1, 2],
+		defaultVersion: 2,
 		description: 'Starts a workflow from Loomly post history or when a scheduled Custom Channel is due',
 		defaults: { name: 'Loomly Trigger' },
 		polling: true,
@@ -108,6 +139,46 @@ export class LoomlyTrigger implements INodeType {
 				default: '',
 				placeholder: '123, 456',
 				description: 'Comma-separated calendar IDs. Leave blank to scan all visible calendars.',
+				displayOptions: { show: { '@version': [1] } },
+			},
+			{
+				displayName: 'Calendar Scope',
+				name: 'calendarScope',
+				type: 'options',
+				noDataExpression: true,
+				default: 'selected',
+				options: [
+					{ name: 'Selected Calendars', value: 'selected' },
+					{ name: 'All Visible Calendars', value: 'all' },
+					{ name: 'Enter Calendar IDs', value: 'manual' },
+				],
+				displayOptions: { show: { '@version': [2] } },
+			},
+			{
+				displayName: 'Calendars',
+				name: 'calendars',
+				type: 'multiOptions',
+				typeOptions: { loadOptionsMethod: 'getCalendars' },
+				default: [],
+				description: 'Choose one or more calendars available to your Loomly credential',
+				displayOptions: { show: { '@version': [2], calendarScope: ['selected'] } },
+			},
+			{
+				displayName: 'Calendar IDs',
+				name: 'calendarIds',
+				type: 'string',
+				default: '',
+				required: true,
+				placeholder: '123, 456',
+				description: 'Comma-separated calendar IDs',
+				displayOptions: { show: { '@version': [2], calendarScope: ['manual'] } },
+			},
+			{
+				displayName: 'Legacy Calendar IDs',
+				name: 'calendarIds',
+				type: 'hidden',
+				default: '',
+				displayOptions: { show: { '@version': [2], calendarScope: ['selected', 'all'] } },
 			},
 			{
 				displayName: 'Current Post States',
@@ -139,7 +210,7 @@ export class LoomlyTrigger implements INodeType {
 				type: 'string',
 				default: '',
 				placeholder: '123:10, 456:20',
-				description: 'Comma-separated calendar ID and label ID pairs. Each calendar must also be selected in Calendar IDs.',
+				description: 'Comma-separated calendar ID and label ID pairs. Each calendar must also be explicitly selected in this trigger.',
 			},
 			{
 				displayName: 'Custom Channel Names',
@@ -207,6 +278,19 @@ export class LoomlyTrigger implements INodeType {
 				description: 'Maximum posts inspected per poll. A poll that exceeds the limit keeps its previous checkpoint.',
 			},
 		],
+	};
+
+	methods = {
+		loadOptions: {
+			async getCalendars(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				const client = await loomlyClient(this);
+				const calendars = await client.listCalendars();
+				return calendars.map(({ id, name }) => {
+					const calendarId = positiveId(id, 'Calendar ID');
+					return { name: `${name} (ID ${calendarId})`, value: String(calendarId) };
+				});
+			},
+		},
 	};
 
 	async poll(this: IPollFunctions): Promise<INodeExecutionData[][] | null> {

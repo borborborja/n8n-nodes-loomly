@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-loomly",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Unofficial Loomly actions, polling triggers and webhook receiver for self-hosted n8n",
   "license": "UNLICENSED",
   "keywords": [

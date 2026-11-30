@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## Configura los destinos antes de publicar\nEn **Loomly Trigger**, indica el ID del calendario y selecciona una credencial Loomly Web Session. Si los nombres de tus canales personalizados cambian, ajusta las reglas de destino.\n\nEn **Enviar a Telegram**, sustituye el Chat ID y selecciona un bot autorizado para publicar en ese chat. En **Publicar en X**, selecciona la cuenta OAuth2 de X con permiso de escritura.\n\nLa salida **Revisión manual** retiene los eventos sin texto, con medios, con estado de medios desconocido sin ruta o con errores de publicación. El mensaje conserva el texto de Loomly; los límites de X dependen de su recuento ponderado.\n\nCada destino registra hasta 10 000 IDs antes de publicar. Si una entrega devuelve un error ambiguo, comprueba el destino antes de reintentar. El workflow se importa sin activar.",
+        "content": "## Configura los destinos antes de publicar\nEn **Loomly Trigger**, selecciona una credencial Loomly Web Session y elige uno o más calendarios en Calendars. Si los nombres de tus canales personalizados cambian, ajusta las reglas de destino.\n\nEn **Enviar a Telegram**, sustituye el Chat ID y selecciona un bot autorizado para publicar en ese chat. En **Publicar en X**, selecciona la cuenta OAuth2 de X con permiso de escritura.\n\nLa salida **Revisión manual** retiene los eventos sin texto, con medios, con estado de medios desconocido sin ruta o con errores de publicación. El mensaje conserva el texto de Loomly; los límites de X dependen de su recuento ponderado.\n\nCada destino registra hasta 10 000 IDs antes de publicar. Si una entrega devuelve un error ambiguo, comprueba el destino antes de reintentar. El workflow se importa sin activar.",
         "height": 340,
         "width": 767
       },
@@ -28,12 +28,13 @@
         "eventTypes": [
           "loomly.custom_channel.publish_required"
         ],
-        "calendarIds": "REEMPLAZAR_ID_DEL_CALENDARIO",
         "monthsBack": 1,
-        "monthsAhead": 1
+        "monthsAhead": 1,
+        "calendarScope": "selected",
+        "calendars": []
       },
       "type": "n8n-nodes-loomly.loomlyTrigger",
-      "typeVersion": 1,
+      "typeVersion": 2,
       "position": [
         0,
         0

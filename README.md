@@ -4,16 +4,16 @@ Paquete comunitario no oficial para n8n autohospedado. Lee directamente la aplic
 
 ## Instalación
 
-Se ha probado con n8n autohospedado **2.49.9** y Node.js **24**. Instala el paquete compilado de la [Release v0.2.0](https://github.com/borborborja/n8n-nodes-loomly/releases/tag/v0.2.0) con el usuario que ejecuta n8n.
+Se ha probado con n8n autohospedado **2.49.9** y Node.js **24**. Instala el paquete compilado de la [Release v0.3.0](https://github.com/borborborja/n8n-nodes-loomly/releases/tag/v0.3.0) con el usuario que ejecuta n8n.
 
 ```bash
-npm install --prefix "$HOME/.n8n/nodes" https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.2.0/n8n-nodes-loomly-0.2.0.tgz
+npm install --prefix "$HOME/.n8n/nodes" https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.0/n8n-nodes-loomly-0.3.0.tgz
 ```
 
 Con la imagen oficial de Docker, si tu contenedor se llama `n8n` y usa el directorio de datos predeterminado:
 
 ```bash
-docker exec -u node n8n npm install --prefix /home/node/.n8n/nodes https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.2.0/n8n-nodes-loomly-0.2.0.tgz
+docker exec -u node n8n npm install --prefix /home/node/.n8n/nodes https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.0/n8n-nodes-loomly-0.3.0.tgz
 docker restart n8n
 ```
 
@@ -23,7 +23,11 @@ Para leer o escribir en Loomly, crea una credencial **Loomly Web Session**. En u
 
 ## Eventos y webhooks desde la web
 
-1. Añade **Loomly Trigger**, elige una credencial **Loomly Web Session**, el intervalo y los eventos. Introduce los IDs de los calendarios que quieres seguir. Puedes encontrarlos con **Calendar → List**.
+El selector **Calendars** se carga con los calendarios que puede ver la credencial **Loomly Web Session**. Puedes elegir varios y n8n guarda sus IDs. En **Calendar Scope**, usa **All Visible Calendars** para seguir todos los calendarios visibles o **Enter Calendar IDs** para indicarlos manualmente.
+
+Los workflows guardados con la versión 1 del trigger conservan sus IDs y su configuración. Para usar el selector en un workflow existente, añade un **Loomly Trigger** nuevo, conecta la misma credencial y selecciona sus calendarios y filtros. Los nodos nuevos usan la versión 2.
+
+1. Añade **Loomly Trigger**, elige una credencial **Loomly Web Session**, el intervalo y los eventos. En **Calendar Scope**, usa **Selected Calendars** y elige los calendarios en **Calendars**. Cada opción muestra su nombre y su ID.
 2. Conecta tus acciones directamente al disparador o conéctalo a **Loomly → Event → Send Webhook**. También puedes importar el [workflow de ejemplo](examples/loomly-webhook-delivery.json).
 3. Para enviar un webhook, configura una credencial **Loomly Webhook Destination** con la URL HTTPS y un secreto compartido de al menos 32 caracteres. Si el destino es otro workflow de n8n, añade allí **Loomly Webhook**, selecciona una credencial **Loomly Webhook Secret** con el mismo secreto, publica el workflow receptor y copia su URL de producción a la credencial de destino.
 4. Publica el workflow que lee Loomly. La primera lectura correcta establece una referencia. Genera luego un evento en Loomly y espera al siguiente sondeo.
@@ -67,7 +71,7 @@ Un sondeo que falla conserva el punto de lectura previo. El disparador usa IDs e
 
 ## Publicar un Custom Channel en Telegram o X
 
-Importa el [workflow de publicación por nombre](examples/loomly-custom-channel-routing.json). Elige tu credencial **Loomly Web Session** y, si quieres acotar el ámbito, indica los IDs de los calendarios en **Loomly Trigger**. En Loomly, selecciona **Custom Channel**, ponle el nombre deseado en el post y prográmalo. Cuando llegue la hora efectiva de ese canal, el disparador consulta el post y su historial en la web. Excluye borradores, posts ya publicados en ese canal y los que Loomly identifica como programados manualmente fuera de su flujo de programación. [Custom Channel en Loomly](https://loomly.zendesk.com/hc/en-us/articles/38970534476827-How-to-Set-Up-Custom-Channels-in-Loomly)
+Importa el [workflow de publicación por nombre](examples/loomly-custom-channel-routing.json). Elige tu credencial **Loomly Web Session** y, elige uno o más calendarios en **Calendars** dentro de **Loomly Trigger**. En Loomly, selecciona **Custom Channel**, ponle el nombre deseado en el post y prográmalo. Cuando llegue la hora efectiva de ese canal, el disparador consulta el post y su historial en la web. Excluye borradores, posts ya publicados en ese canal y los que Loomly identifica como programados manualmente fuera de su flujo de programación. [Custom Channel en Loomly](https://loomly.zendesk.com/hc/en-us/articles/38970534476827-How-to-Set-Up-Custom-Channels-in-Loomly)
 
 - **Telegram** publica el texto en el Chat ID que configures. Usa un bot con permiso para publicar en ese canal. [Credenciales de Telegram en n8n](https://docs.n8n.io/integrations/builtin/credentials/telegram/) · [Telegram Bot API](https://core.telegram.org/bots/api#sendmessage)
 - **X** publica el texto en la cuenta que conectes con una credencial OAuth2 de X con acceso de escritura. [Credenciales de X en n8n](https://docs.n8n.io/integrations/builtin/credentials/twitter/)
@@ -119,5 +123,5 @@ npm pack
 Las pruebas usan respuestas sintéticas del HTML y el historial de Loomly. Cubren la autenticación, las transiciones y la privacidad, la paginación, los cursores del disparador y la entrega del webhook. El smoke de n8n usa OpenSSL, una instancia aislada y un tarball local. Para ejecutarlo, indica el binario de n8n 2.49.9 y el paquete.
 
 ```bash
-node test/smoke-n8n.mjs /ruta/al/binario/n8n ./n8n-nodes-loomly-0.2.0.tgz
+node test/smoke-n8n.mjs /ruta/al/binario/n8n ./n8n-nodes-loomly-0.3.0.tgz
 ```
