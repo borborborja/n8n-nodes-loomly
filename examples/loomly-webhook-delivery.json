@@ -1,0 +1,47 @@
+{
+  "name": "Loomly web history to webhook",
+  "nodes": [
+    {
+      "id": "1da739ea-2a7f-4efb-9980-d2e7da149b11",
+      "name": "Loomly Trigger",
+      "type": "n8n-nodes-loomly.loomlyTrigger",
+      "typeVersion": 1,
+      "position": [0, 0],
+      "parameters": {
+        "pollTimes": { "item": [{ "mode": "everyX", "value": 5, "unit": "minutes" }] },
+        "eventTypes": [
+          "loomly.comment.created",
+          "loomly.comment.edited",
+          "loomly.post.state_changed",
+          "loomly.post.edited",
+          "loomly.post.assignment_changed",
+          "loomly.post.created",
+          "loomly.post.publish_result",
+          "loomly.post.transition_guarded"
+        ],
+        "calendarIds": "",
+        "includePrivate": false
+      }
+    },
+    {
+      "id": "8e56a191-e646-49fb-ae29-d22ee6147fce",
+      "name": "Send Loomly Event",
+      "onError": "continueErrorOutput",
+      "type": "n8n-nodes-loomly.loomly",
+      "typeVersion": 1,
+      "position": [270, 0],
+      "parameters": {
+        "resource": "event",
+        "operation": "sendWebhook",
+        "eventPayload": "={{ $json }}"
+      }
+    }
+  ],
+  "connections": {
+    "Loomly Trigger": {
+      "main": [[{ "node": "Send Loomly Event", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

@@ -1,0 +1,419 @@
+{
+  "name": "Loomly Custom Channel a Telegram y X",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Configura los destinos antes de publicar\nEn **Loomly Trigger**, indica el ID del calendario y selecciona una credencial Loomly Web Session. Si los nombres de tus canales personalizados cambian, ajusta las reglas de destino.\n\nEn **Enviar a Telegram**, sustituye el Chat ID y selecciona un bot autorizado para publicar en ese chat. En **Publicar en X**, selecciona la cuenta OAuth2 de X con permiso de escritura.\n\nLa salida **Revisión manual** retiene los eventos sin texto, con medios, con estado de medios desconocido sin ruta o con errores de publicación. El mensaje conserva el texto de Loomly; los límites de X dependen de su recuento ponderado.\n\nCada destino registra hasta 10 000 IDs antes de publicar. Si una entrega devuelve un error ambiguo, comprueba el destino antes de reintentar. El workflow se importa sin activar.",
+        "height": 340,
+        "width": 767
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -400
+      ],
+      "id": "1ac8f713-1d67-51cd-aaba-c41aa95c4e34",
+      "name": "Configuración del workflow"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "eventTypes": [
+          "loomly.custom_channel.publish_required"
+        ],
+        "calendarIds": "REEMPLAZAR_ID_DEL_CALENDARIO",
+        "monthsBack": 1,
+        "monthsAhead": 1
+      },
+      "type": "n8n-nodes-loomly.loomlyTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "df8438f0-889f-53b8-b3a3-46ed42c3189e",
+      "name": "Loomly Trigger"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "847a3e1d-a1cf-5282-bd8e-d9ca2b7e38d5",
+              "leftValue": "={{ $execution.mode }}",
+              "rightValue": "production",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "d03aec10-9030-503e-9935-2d21820dfb97",
+              "leftValue": "={{ $json.type }}",
+              "rightValue": "loomly.custom_channel.publish_required",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "14be2107-02f7-5e9f-9410-a122016ddf91",
+              "leftValue": "={{ typeof $json.id === 'string' && $json.id.length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "16d7dadf-c09d-54a0-b28d-1319cf7f7c53",
+              "leftValue": "={{ $json.data?.has_media === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b95a354a-eb46-5175-904a-74384bf26925",
+              "leftValue": "={{ typeof $json.data?.copy === 'string' && $json.data.copy.trim().length > 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "a7e8acf4-d158-5b74-9409-4a4f9eabbdcc",
+              "leftValue": "={{ $json.data?.custom_channel_key !== 'telegram' || (typeof $json.data?.copy === 'string' && Array.from($json.data.copy).length <= 4096) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "321db288-6cc6-5df8-b068-4392aeb4a575",
+      "name": "Contenido apto para publicar"
+    },
+    {
+      "parameters": {
+        "operation": "removeDuplicateInputItems",
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "id": "03ce7def-40d4-5320-ab7d-5d8c6dabd5c3",
+      "name": "Una vez por evento en este lote"
+    },
+    {
+      "parameters": {
+        "mode": "rules",
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0774c12d-78b7-593a-97c8-5dbbb98a1779",
+                    "leftValue": "={{ $json.data?.custom_channel_key ?? '' }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Telegram"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c64ae64a-5061-589f-994a-f27bdd10380d",
+                    "leftValue": "={{ $json.data?.custom_channel_key ?? '' }}",
+                    "rightValue": "x",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "X"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Revisión manual"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "b1284a89-d966-5b85-8b29-dcc4ab3b7d02",
+      "name": "Destino por nombre del canal"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {
+          "scope": "node",
+          "historySize": 10000
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        960,
+        -90
+      ],
+      "id": "9228686d-024c-5415-b3c0-355690fddb8b",
+      "name": "Ya tratado en Telegram"
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "logic": "removeItemsWithAlreadySeenKeyValues",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {
+          "scope": "node",
+          "historySize": 10000
+        }
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        960,
+        90
+      ],
+      "id": "1750d44d-c1bc-51ca-a33b-e821b2827b8f",
+      "name": "Ya tratado en X"
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "={{ $json.data.copy }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1210,
+        -90
+      ],
+      "id": "fbaa7e4c-7c10-556c-8596-426bbcda3dba",
+      "name": "Enviar a Telegram",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "tweet",
+        "operation": "create",
+        "text": "={{ $json.data.copy }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        1210,
+        90
+      ],
+      "id": "9513d7b0-3fbe-5f4c-8f7f-68340fda42a9",
+      "name": "Publicar en X",
+      "retryOnFail": false,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        960,
+        310
+      ],
+      "id": "aa847b8a-5876-583e-ad02-d2987fdf548b",
+      "name": "Revisión manual"
+    }
+  ],
+  "connections": {
+    "Loomly Trigger": {
+      "main": [
+        [
+          {
+            "node": "Contenido apto para publicar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contenido apto para publicar": {
+      "main": [
+        [
+          {
+            "node": "Una vez por evento en este lote",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revisión manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Una vez por evento en este lote": {
+      "main": [
+        [
+          {
+            "node": "Destino por nombre del canal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Destino por nombre del canal": {
+      "main": [
+        [
+          {
+            "node": "Ya tratado en Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ya tratado en X",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Revisión manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ya tratado en Telegram": {
+      "main": [
+        [
+          {
+            "node": "Enviar a Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ya tratado en X": {
+      "main": [
+        [
+          {
+            "node": "Publicar en X",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar a Telegram": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Revisión manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publicar en X": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Revisión manual",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {}
+}

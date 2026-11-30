@@ -1,0 +1,57 @@
+{
+  "name": "n8n-nodes-loomly",
+  "version": "0.2.0",
+  "description": "Unofficial Loomly actions, polling triggers and webhook receiver for self-hosted n8n",
+  "license": "UNLICENSED",
+  "keywords": [
+    "n8n-community-node-package",
+    "n8n",
+    "loomly"
+  ],
+  "files": [
+    "dist",
+    "docs/RESEARCH.md",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"require('node:fs').copyFileSync('nodes/Loomly/loomly.svg', 'dist/nodes/Loomly/loomly.svg')\"",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit"
+  },
+  "n8n": {
+    "n8nNodesApiVersion": 1,
+    "credentials": [
+      "dist/credentials/LoomlySessionApi.credentials.js",
+      "dist/credentials/LoomlyWebhookApi.credentials.js",
+      "dist/credentials/LoomlyWebhookDestinationApi.credentials.js"
+    ],
+    "nodes": [
+      "dist/nodes/Loomly/Loomly.node.js",
+      "dist/nodes/Loomly/LoomlyTrigger.node.js",
+      "dist/nodes/Loomly/LoomlyWebhook.node.js"
+    ]
+  },
+  "dependencies": {
+    "cheerio": "1.2.0"
+  },
+  "peerDependencies": {
+    "n8n-workflow": ">=2.49.7 <3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "n8n-workflow": "2.49.7",
+    "typescript": "~5.9.3"
+  },
+  "homepage": "https://github.com/borborborja/n8n-nodes-loomly#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/borborborja/n8n-nodes-loomly.git"
+  },
+  "bugs": {
+    "url": "https://github.com/borborborja/n8n-nodes-loomly/issues"
+  }
+}

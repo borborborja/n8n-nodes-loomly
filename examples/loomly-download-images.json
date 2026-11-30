@@ -1,0 +1,78 @@
+{
+  "name": "Loomly webhook — recuperar imágenes",
+  "nodes": [
+    {
+      "id": "807affc1-8aba-4dd1-90c7-f00fb94e9c32",
+      "name": "Loomly Webhook",
+      "type": "n8n-nodes-loomly.loomlyWebhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "events": [
+          "loomly.custom_channel.publish_required"
+        ]
+      }
+    },
+    {
+      "id": "fc471d1a-1b9f-45dd-bad9-10f10b65b0af",
+      "name": "Imágenes del canal",
+      "type": "n8n-nodes-loomly.loomly",
+      "typeVersion": 1,
+      "position": [
+        300,
+        -90
+      ],
+      "parameters": {
+        "resource": "attachment",
+        "operation": "downloadPostImages",
+        "calendarId": "={{ String($json.data.calendar_id) }}",
+        "postId": "={{ String($json.data.post_id) }}",
+        "mediaSource": "effective",
+        "binaryProperty": "data"
+      }
+    },
+    {
+      "id": "aa0ef8d5-bed6-43d0-a130-408c6797f667",
+      "name": "Imágenes generales",
+      "type": "n8n-nodes-loomly.loomly",
+      "typeVersion": 1,
+      "position": [
+        300,
+        90
+      ],
+      "parameters": {
+        "resource": "attachment",
+        "operation": "downloadPostImages",
+        "calendarId": "={{ String($json.data.calendar_id) }}",
+        "postId": "={{ String($json.data.post_id) }}",
+        "mediaSource": "general",
+        "binaryProperty": "data"
+      }
+    }
+  ],
+  "connections": {
+    "Loomly Webhook": {
+      "main": [
+        [
+          {
+            "node": "Imágenes del canal",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Imágenes generales",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
