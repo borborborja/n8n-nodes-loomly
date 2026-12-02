@@ -4,16 +4,16 @@ Paquete comunitario no oficial para n8n autohospedado. Lee directamente la aplic
 
 ## Instalación
 
-Se ha probado con n8n autohospedado **2.49.9** y Node.js **24**. Instala el paquete compilado de la [Release v0.3.0](https://github.com/borborborja/n8n-nodes-loomly/releases/tag/v0.3.0) con el usuario que ejecuta n8n.
+Se ha probado con n8n autohospedado **2.49.9** y Node.js **24**. Instala el paquete compilado de la [Release v0.3.1](https://github.com/borborborja/n8n-nodes-loomly/releases/tag/v0.3.1) con el usuario que ejecuta n8n.
 
 ```bash
-npm install --prefix "$HOME/.n8n/nodes" https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.0/n8n-nodes-loomly-0.3.0.tgz
+npm install --prefix "$HOME/.n8n/nodes" https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.1/n8n-nodes-loomly-0.3.1.tgz
 ```
 
 Con la imagen oficial de Docker, si tu contenedor se llama `n8n` y usa el directorio de datos predeterminado:
 
 ```bash
-docker exec -u node n8n npm install --prefix /home/node/.n8n/nodes https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.0/n8n-nodes-loomly-0.3.0.tgz
+docker exec -u node n8n npm install --prefix /home/node/.n8n/nodes https://github.com/borborborja/n8n-nodes-loomly/releases/download/v0.3.1/n8n-nodes-loomly-0.3.1.tgz
 docker restart n8n
 ```
 
@@ -123,5 +123,5 @@ npm pack
 Las pruebas usan respuestas sintéticas del HTML y el historial de Loomly. Cubren la autenticación, las transiciones y la privacidad, la paginación, los cursores del disparador y la entrega del webhook. El smoke de n8n usa OpenSSL, una instancia aislada y un tarball local. Para ejecutarlo, indica el binario de n8n 2.49.9 y el paquete.
 
 ```bash
-node test/smoke-n8n.mjs /ruta/al/binario/n8n ./n8n-nodes-loomly-0.3.0.tgz
+node test/smoke-n8n.mjs /ruta/al/binario/n8n ./n8n-nodes-loomly-0.3.1.tgz
 ```

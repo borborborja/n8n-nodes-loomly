@@ -164,20 +164,25 @@ function requireFields(value: IDataObject, fields: string[]): void {
 	}
 }
 
+function hasFlowEntries(value: unknown): boolean {
+	// Loomly can use empty objects or arrays for inactive Builder collections.
+	return value !== null && typeof value === 'object' ? Object.keys(value).length > 0 : Boolean(value);
+}
+
 function validateBuilder(bootstrap: IDataObject, calendarId: number, postId?: number): { calendar: IDataObject; post: IDataObject } {
 	const calendar = record(bootstrap.calendar, 'Loomly Builder calendar');
 	const post = structuredClone(record(bootstrap.post, 'Loomly Builder post'));
 	if (calendar.id !== calendarId || (post.calendar_id != null && post.calendar_id !== calendarId)) {
 		throw new Error('The Loomly Builder returned a different calendar.');
 	}
-	if (bootstrap.resubmitting || bootstrap.publishFailures || post.template) {
+	if (bootstrap.resubmitting || hasFlowEntries(bootstrap.publishFailures) || post.template) {
 		throw new Error('The Loomly Builder is in a template or resubmission flow.');
 	}
 	if (postId === undefined) {
 		const permissions = calendar.permissions == null ? {} : record(calendar.permissions, 'Loomly calendar permissions');
 		if (permissions.new_post === false || calendar.archived === true) throw new Error('Loomly does not allow creating a draft in this calendar.');
-		if (post.id != null || bootstrap.cloneToCalendarIds || post.from_template_id || post.from_post_id
-			|| post.from_draft_idea_id || post.clone_to_calendar_ids || post.clone_to_calendars_attributes) {
+		if (post.id != null || hasFlowEntries(bootstrap.cloneToCalendarIds) || post.from_template_id || post.from_post_id
+			|| post.from_draft_idea_id || hasFlowEntries(post.clone_to_calendar_ids) || hasFlowEntries(post.clone_to_calendars_attributes)) {
 			throw new Error('Creating a draft requires a blank Builder for a single calendar.');
 		}
 		return { calendar, post };

@@ -8,7 +8,7 @@ const draftId = 12;
 const userId = 3;
 const future = '2099-12-02T09:00:00Z';
 
-function fakeLoomly() {
+function fakeLoomly({ builderFields = {}, newPostFields = {} } = {}) {
 	const calendar = { id: calendarId, publishing_type: 'native', identities: { facebook: { id: 2 }, linkedin: { id: 7 } } };
 	const attachment = {
 		id: 29, attachable_type: 'Video', attachable_id: 65, metadata: { alt: 'Synthetic' },
@@ -37,8 +37,12 @@ function fakeLoomly() {
 		uncertain: false,
 		async getBuilder(cid, id) {
 			assert.equal(cid, calendarId);
-			const post = id === undefined ? { id: null, calendar_id: cid, date: future, build_version: 7 } : state;
-			return { bootstrap: structuredClone({ calendar, user: { id: userId }, post }), csrf: 'fixture-csrf' };
+			const post = id === undefined ? {
+				id: null, calendar_id: cid, date: future, build_version: 7, template: false,
+				clone_to_calendar_ids: [], clone_to_calendars_attributes: {}, ...newPostFields,
+			} : state;
+			const bootstrap = { calendar, user: { id: userId }, post, publishFailures: {}, cloneToCalendarIds: [], ...builderFields };
+			return { bootstrap: structuredClone(bootstrap), csrf: 'fixture-csrf' };
 		},
 		async getWorkflow(cid, id) {
 			assert.equal(cid, calendarId);
@@ -83,7 +87,7 @@ function fakeLoomly() {
 	return { client, calls, state, actions: new LoomlyWrites(client) };
 }
 
-test('creates a single draft through Builder Save Progress and verifies the returned ID', async () => {
+test('creates a single draft with empty Builder failure and clone collections and verifies the returned ID', async () => {
 	const { actions, calls } = fakeLoomly();
 	const result = await actions.createDraft(calendarId, {
 		subject: 'Synthetic draft',
@@ -104,6 +108,25 @@ test('creates a single draft through Builder Save Progress and verifies the retu
 	assert.equal(calls[0].body.remain, true);
 	assert.equal(calls[0].body.save_as_template, false);
 	assert.ok(!('state' in calls[0].body.post));
+});
+
+test('rejects active Builder template, resubmission and clone flows before sending a write', async () => {
+	const templateOrResubmission = /template or resubmission flow/i;
+	const clone = /blank Builder for a single calendar/i;
+	const cases = [
+		[{ builderFields: { resubmitting: true } }, templateOrResubmission],
+		[{ builderFields: { publishFailures: { linkedin: 'Publishing failed' } } }, templateOrResubmission],
+		[{ newPostFields: { template: true } }, templateOrResubmission],
+		[{ newPostFields: { from_template_id: 35 } }, clone],
+		[{ builderFields: { cloneToCalendarIds: [35] } }, clone],
+		[{ newPostFields: { clone_to_calendar_ids: [35] } }, clone],
+		[{ newPostFields: { clone_to_calendars_attributes: { 0: { calendar_id: 35 } } } }, clone],
+	];
+	for (const [options, error] of cases) {
+		const { actions, calls } = fakeLoomly(options);
+		await assert.rejects(actions.createDraft(calendarId, { services: ['linkedin'] }), error);
+		assert.equal(calls.length, 0);
+	}
 });
 
 test('updates only fields requested and leaves associations and channel copy in the native save payload', async () => {

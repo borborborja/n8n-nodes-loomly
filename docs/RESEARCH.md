@@ -82,7 +82,7 @@ La prueba de integración pasó con n8n 2.49.9 y Node.js 24.22.3. El [smoke de n
 
 ```bash
 npm pack
-node test/smoke-n8n.mjs /ruta/a/node_modules/.bin/n8n ./n8n-nodes-loomly-0.3.0.tgz
+node test/smoke-n8n.mjs /ruta/a/node_modules/.bin/n8n ./n8n-nodes-loomly-0.3.1.tgz
 ```
 
 En una comprobación adicional con ese mismo n8n, la acción **Calendar → List** hizo un GET autenticado contra una respuesta HTML sintética servida en el equipo. La ejecución registró el calendario esperado a partir del HTML y el servidor de prueba recibió la cookie de sesión sintética.
